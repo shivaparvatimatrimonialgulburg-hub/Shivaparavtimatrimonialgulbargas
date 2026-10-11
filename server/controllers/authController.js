@@ -1,7 +1,7 @@
 import bcrypt from "bcrypt";
 import supabase from "../config/supabase.js";
 import jwt from "jsonwebtoken";
-
+import crypto from "crypto";
 const generateToken = (user) => {
   return jwt.sign(
     { id: user.id, email: user.email, role: user.role },
@@ -969,6 +969,220 @@ export const updateProfile = async (req, res) => {
     return res.status(500).json({
       success: false,
       message: "Internal server error",
+    });
+  }
+};
+
+
+// ================= FORGOT PASSWORD =================
+
+export const requestPasswordReset = async (req, res) => {
+  try {
+    const { email } = req.body;
+
+    if (!email || !email.trim()) {
+      return res.status(400).json({
+        success: false,
+        message: "Please enter your registered email.",
+      });
+    }
+
+    const normalizedEmail = email.trim().toLowerCase();
+
+    const { data: user, error: userError } = await supabase
+      .from("users")
+      .select("id, email")
+      .ilike("email", normalizedEmail)
+      .maybeSingle();
+
+    if (userError) {
+      console.error("Password reset user lookup error:", userError);
+      return res.status(500).json({
+        success: false,
+        message: "Unable to process password reset.",
+      });
+    }
+
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: "No account found with this email.",
+      });
+    }
+
+    // Generate a 6-digit reset code
+    const resetCode = crypto.randomInt(100000, 1000000).toString();
+
+    // Store only a hash of the code
+    const codeHash = crypto
+      .createHash("sha256")
+      .update(resetCode)
+      .digest("hex");
+
+    const expiresAt = new Date(Date.now() + 5 * 60 * 1000).toISOString();
+
+    // Invalidate previous reset codes for this user
+    const { error: deleteError } = await supabase
+      .from("password_reset_requests")
+      .delete()
+      .eq("user_id", user.id);
+
+    if (deleteError) {
+      console.error("Old reset code cleanup error:", deleteError);
+      return res.status(500).json({
+        success: false,
+        message: "Unable to start password reset.",
+      });
+    }
+
+    const { error: insertError } = await supabase
+      .from("password_reset_requests")
+      .insert({
+        user_id: user.id,
+        code_hash: codeHash,
+        expires_at: expiresAt,
+      });
+
+    if (insertError) {
+      console.error("Reset code save error:", insertError);
+      return res.status(500).json({
+        success: false,
+        message: "Unable to start password reset.",
+      });
+    }
+
+    // DEMO ONLY: code is displayed on screen as requested.
+    return res.status(200).json({
+      success: true,
+      message: "Reset code generated. It expires in 5 minutes.",
+      resetCode,
+    });
+  } catch (error) {
+    console.error("requestPasswordReset error:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Server error while requesting password reset.",
+    });
+  }
+};
+
+
+// ================= RESET PASSWORD =================
+
+export const resetPassword = async (req, res) => {
+  try {
+    const { email, resetCode, newPassword } = req.body;
+
+    if (!email || !resetCode || !newPassword) {
+      return res.status(400).json({
+        success: false,
+        message: "Email, reset code and new password are required.",
+      });
+    }
+
+    if (typeof newPassword !== "string" || newPassword.length < 8) {
+      return res.status(400).json({
+        success: false,
+        message: "Password must be at least 8 characters long.",
+      });
+    }
+
+    const normalizedEmail = email.trim().toLowerCase();
+
+    const { data: user, error: userError } = await supabase
+      .from("users")
+      .select("id")
+      .ilike("email", normalizedEmail)
+      .maybeSingle();
+
+    if (userError || !user) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid email or reset code.",
+      });
+    }
+
+    const { data: resetRequest, error: resetError } = await supabase
+      .from("password_reset_requests")
+      .select("*")
+      .eq("user_id", user.id)
+      .is("verified_at", null)
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+
+    if (resetError || !resetRequest) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid or expired reset code. Request a new code.",
+      });
+    }
+
+    if (new Date(resetRequest.expires_at).getTime() < Date.now()) {
+      await supabase
+        .from("password_reset_requests")
+        .delete()
+        .eq("id", resetRequest.id);
+
+      return res.status(400).json({
+        success: false,
+        message: "Reset code expired. Please request a new code.",
+      });
+    }
+
+    if (resetRequest.attempts >= 5) {
+      return res.status(429).json({
+        success: false,
+        message: "Too many attempts. Please request a new code.",
+      });
+    }
+
+    const submittedHash = crypto
+      .createHash("sha256")
+      .update(String(resetCode))
+      .digest("hex");
+
+    if (submittedHash !== resetRequest.code_hash) {
+      await supabase
+        .from("password_reset_requests")
+        .update({ attempts: resetRequest.attempts + 1 })
+        .eq("id", resetRequest.id);
+
+      return res.status(400).json({
+        success: false,
+        message: "Incorrect reset code.",
+      });
+    }
+
+    const hashedPassword = await bcrypt.hash(newPassword, 10);
+
+    const { error: updateError } = await supabase
+      .from("users")
+      .update({ password: hashedPassword })
+      .eq("id", user.id);
+
+    if (updateError) {
+      console.error("Password update error:", updateError);
+      return res.status(500).json({
+        success: false,
+        message: "Unable to update password.",
+      });
+    }
+
+    await supabase
+      .from("password_reset_requests")
+      .delete()
+      .eq("user_id", user.id);
+
+    return res.status(200).json({
+      success: true,
+      message: "Password reset successful. Please log in with your new password.",
+    });
+  } catch (error) {
+    console.error("resetPassword error:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Server error while resetting password.",
     });
   }
 };

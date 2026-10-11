@@ -12,6 +12,19 @@ function LoginPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 const [approvalMessage, setApprovalMessage] = useState("");
+
+
+  const [showForgotPassword, setShowForgotPassword] = useState(false);
+  const [resetStep, setResetStep] = useState(1);
+  const [resetEmail, setResetEmail] = useState("");
+  const [resetCode, setResetCode] = useState("");
+  const [generatedCode, setGeneratedCode] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [resetLoading, setResetLoading] = useState(false);
+  const [resetError, setResetError] = useState("");
+  const [resetMessage, setResetMessage] = useState("");
+
   const inputClass =
     "h-11 w-full rounded-md border border-[#e7c77e] bg-white px-3 text-[12px] text-[#563927] outline-none transition placeholder:text-[#b6a294] focus:border-[#c58a25] focus:ring-2 focus:ring-[#e7c77e]/30";
 
@@ -201,8 +214,265 @@ window.location.href = "/aadhaar-verification";
     }
   };
 
+
+  const handleRequestReset = async (e) => {
+    e.preventDefault();
+    setResetError("");
+    setResetMessage("");
+
+    if (!resetEmail.trim()) {
+      setResetError("Please enter your registered email.");
+      return;
+    }
+
+    try {
+      setResetLoading(true);
+
+      const response = await fetch(
+        `${API_BASE_URL}/api/auth/forgot-password`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email: resetEmail.trim() }),
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        setResetError(data.message || "Unable to generate reset code.");
+        return;
+      }
+
+      setGeneratedCode(String(data.resetCode));
+      setResetStep(2);
+      setResetMessage(
+        `${data.message} Demo reset code: ${data.resetCode}`
+      );
+    } catch (err) {
+      console.error("Forgot password error:", err);
+      setResetError("Unable to connect to the server.");
+    } finally {
+      setResetLoading(false);
+    }
+  };
+
+  const handleResetPassword = async (e) => {
+    e.preventDefault();
+    setResetError("");
+    setResetMessage("");
+
+    if (!resetCode.trim() || !newPassword || !confirmPassword) {
+      setResetError("Please fill in all fields.");
+      return;
+    }
+
+    if (newPassword.length < 8) {
+      setResetError("Password must be at least 8 characters.");
+      return;
+    }
+
+    if (newPassword !== confirmPassword) {
+      setResetError("New password and confirm password do not match.");
+      return;
+    }
+
+    try {
+      setResetLoading(true);
+
+      const response = await fetch(
+        `${API_BASE_URL}/api/auth/reset-password`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            email: resetEmail.trim(),
+            resetCode: resetCode.trim(),
+            newPassword,
+          }),
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        setResetError(data.message || "Password reset failed.");
+        return;
+      }
+
+      setResetMessage(
+        "Password reset successful! Please log in with your new password."
+      );
+      setFormData((prev) => ({
+        ...prev,
+        email: resetEmail.trim(),
+        password: "",
+      }));
+      setResetStep(3);
+      setGeneratedCode("");
+      setResetCode("");
+      setNewPassword("");
+      setConfirmPassword("");
+    } catch (err) {
+      console.error("Reset password error:", err);
+      setResetError("Unable to connect to the server.");
+    } finally {
+      setResetLoading(false);
+    }
+  };
+
+
+
   return (
     <div className="min-h-screen bg-[#fff0b9]">
+      
+  {showForgotPassword && (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4 py-6">
+      <div className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-xl border border-[#e5c35d] bg-white p-6 shadow-2xl">
+        <div className="text-center">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#8c1d18] font-serif text-2xl text-[#f5c45e]">
+            ॐ
+          </div>
+
+          <h2 className="mt-3 font-serif text-2xl font-semibold text-[#3c2415]">
+            Forgot Password
+          </h2>
+
+          <p className="mt-2 text-xs text-[#806653]">
+            Reset your Shiva Parvati Matrimonial account password.
+          </p>
+        </div>
+
+        {resetError && (
+          <div className="mt-4 rounded-md border border-red-200 bg-red-50 p-3 text-center text-xs text-red-600">
+            {resetError}
+          </div>
+        )}
+
+        {resetMessage && (
+          <div className="mt-4 rounded-md border border-[#e7c77e] bg-[#fff8df] p-3 text-center text-xs text-[#8c5f20]">
+            {resetMessage}
+          </div>
+        )}
+
+        {resetStep === 1 && (
+          <form onSubmit={handleRequestReset} className="mt-5">
+            <label className="mb-2 block text-xs font-medium text-[#563927]">
+              Registered Email Address
+            </label>
+
+            <input
+              type="email"
+              value={resetEmail}
+              onChange={(e) => setResetEmail(e.target.value)}
+              placeholder="Enter your registered email"
+              className={inputClass}
+              required
+            />
+
+            <button
+              type="submit"
+              disabled={resetLoading}
+              className="mt-5 h-11 w-full rounded-md bg-[#d92c2c] text-sm font-semibold text-white hover:bg-[#bd2020] disabled:opacity-60"
+            >
+              {resetLoading ? "Generating code..." : "Generate Reset Code"}
+            </button>
+          </form>
+        )}
+
+        {resetStep === 2 && (
+          <form onSubmit={handleResetPassword} className="mt-5 space-y-4">
+            <div>
+              <label className="mb-2 block text-xs font-medium text-[#563927]">
+                6-Digit Reset Code
+              </label>
+
+              <input
+                type="text"
+                inputMode="numeric"
+                maxLength={6}
+                value={resetCode}
+                onChange={(e) =>
+                  setResetCode(e.target.value.replace(/\D/g, ""))
+                }
+                placeholder="Enter reset code"
+                className={inputClass}
+                required
+              />
+            </div>
+
+            <div>
+              <label className="mb-2 block text-xs font-medium text-[#563927]">
+                New Password
+              </label>
+
+              <input
+                type="password"
+                value={newPassword}
+                onChange={(e) => setNewPassword(e.target.value)}
+                placeholder="Minimum 8 characters"
+                className={inputClass}
+                autoComplete="new-password"
+                required
+              />
+            </div>
+
+            <div>
+              <label className="mb-2 block text-xs font-medium text-[#563927]">
+                Confirm New Password
+              </label>
+
+              <input
+                type="password"
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                placeholder="Re-enter new password"
+                className={inputClass}
+                autoComplete="new-password"
+                required
+              />
+            </div>
+
+            <button
+              type="submit"
+              disabled={resetLoading}
+              className="h-11 w-full rounded-md bg-[#d92c2c] text-sm font-semibold text-white hover:bg-[#bd2020] disabled:opacity-60"
+            >
+              {resetLoading ? "Resetting password..." : "Reset Password"}
+            </button>
+          </form>
+        )}
+
+        {resetStep === 3 && (
+          <button
+            type="button"
+            onClick={() => {
+              setShowForgotPassword(false);
+              setError("");
+              setApprovalMessage("");
+            }}
+            className="mt-5 h-11 w-full rounded-md bg-[#d92c2c] text-sm font-semibold text-white hover:bg-[#bd2020]"
+          >
+            Back to Login
+          </button>
+        )}
+
+        {resetStep !== 3 && (
+          <button
+            type="button"
+            onClick={() => {
+              setShowForgotPassword(false);
+              setResetError("");
+              setResetMessage("");
+            }}
+            className="mt-3 w-full rounded-md border border-[#e7c77e] py-2.5 text-sm font-medium text-[#563927] hover:bg-[#fff8df]"
+          >
+            Cancel
+          </button>
+        )}
+      </div>
+    </div>
+  )}
 <div className="px-4 pt-5">
   <button
     type="button"
@@ -308,12 +578,24 @@ window.location.href = "/aadhaar-verification";
                   Password
                 </label>
 
-                <button
-                  type="button"
-                  className="text-[10px] font-medium text-[#a67c35] transition hover:text-[#8c1d18]"
-                >
-                  Forgot Password?
-                </button>
+                
+  <button
+    type="button"
+    onClick={() => {
+      setShowForgotPassword(true);
+      setResetStep(1);
+      setResetEmail(formData.email);
+      setResetCode("");
+      setGeneratedCode("");
+      setNewPassword("");
+      setConfirmPassword("");
+      setResetError("");
+      setResetMessage("");
+    }}
+    className="text-[10px] font-medium text-[#a67c35] transition hover:text-[#8c1d18]"
+  >
+    Forgot Password?
+  </button>
 
               </div>
 

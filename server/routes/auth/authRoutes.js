@@ -7,6 +7,8 @@ getCurrentUser,
 updateProfile,
 updateEducationDetails,
 checkMobileNumber,
+ requestPasswordReset,
+  resetPassword,
 } from "../../controllers/authController.js";
 
 
@@ -18,6 +20,9 @@ router.post("/register", registerUser);
 router.post("/check-mobile", checkMobileNumber);
 
 router.post("/login", loginUser);
+
+router.post("/forgot-password", requestPasswordReset);
+router.post("/reset-password", resetPassword);
 
 router.get("/me", authMiddleware, getCurrentUser);
 
