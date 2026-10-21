@@ -14,15 +14,20 @@ import casteRoutes from "./routes/casteRoutes.js";
 
 const app = express();
 ;
-app.use( 
+
+const allowedOrigins = [
+  "http://localhost:5173",
+  "https://matrimonial-alpha.vercel.app",
+  "https://shivaparavtimatrimonialgulbargas-dp.vercel.app",
+];
+
+app.use(
   cors({
-    origin: [
-      "http://localhost:5173",
-      "https://matrimonial-alpha.vercel.app",
-    ],
+    origin: allowedOrigins,
     credentials: true,
   })
 );
+
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use("/api/auth", authRoutes);
