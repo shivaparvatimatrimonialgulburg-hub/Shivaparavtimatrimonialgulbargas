@@ -1,7 +1,7 @@
 
 import { useEffect, useState } from "react";
 import API_BASE_URL from "../api/api";
-
+import logo from "../assets/logo.jpeg";
 function MyProfilePage() {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -464,9 +464,13 @@ const handleSaveFamily = async () => {
     return (
       <div className="flex min-h-screen items-center justify-center bg-[#fff0b8]">
         <div className="text-center">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full border-2 border-[#d7a744] bg-[#8c1d18] font-serif text-[20px] text-[#f5c45e]">
-            ॐ
-          </div>
+          <div className="mx-auto flex h-12 w-12 items-center justify-center overflow-hidden rounded-full border-2 border-[#d7a744] bg-white">
+  <img
+    src={logo}
+    alt="Shiva Parvati Matrimonial Logo"
+    className="h-full w-full object-cover"
+  />
+</div>
 
           <p className="mt-3 text-[12px] text-[#806653]">
             Loading your profile...

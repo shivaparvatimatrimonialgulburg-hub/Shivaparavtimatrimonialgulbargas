@@ -10,6 +10,7 @@ import Testimonials from "../components/Testimonials";
 import Footer from "../components/Footer";
 import Reveal from "../components/Reveal";
 import ChoosePackage from "../components/ChoosePackage";
+import logo from "../assets/logo.jpeg";
 function HomePage() {
   const [showPopup, setShowPopup] = useState(true);
 const [searchFilters, setSearchFilters] = useState({
@@ -82,9 +83,13 @@ const [appliedFilters, setAppliedFilters] = useState(null);
             {/* Popup Header */}
             <div className="bg-[#401711] px-6 py-7 text-center text-[#f8e8d5]">
 
-              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full border-2 border-[#d7a744] bg-[#8c1d18] font-serif text-2xl text-[#f5c45e] shadow-lg">
-                ॐ
-              </div>
+              <div className="mx-auto flex h-14 w-14 items-center justify-center overflow-hidden rounded-full border-2 border-[#d7a744] bg-white shadow-lg">
+  <img
+    src={logo}
+    alt="Shiva Parvati Matrimonial Logo"
+    className="h-full w-full object-cover"
+  />
+</div>
 
               <p className="mt-4 text-[10px] font-semibold uppercase tracking-[3px] text-[#f5c45e]">
                 Shiva Parvati Matrimonial

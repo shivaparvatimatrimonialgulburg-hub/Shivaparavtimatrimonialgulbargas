@@ -1,5 +1,6 @@
 import { useState } from "react";
 import API_BASE_URL from "../../api/api";
+import logo from "../../assets/logo.jpeg";
 const inputClass =
   "w-full h-[36px] px-3 rounded-[6px] border border-[#f2c65c] bg-white text-[11px] text-[#4b4b4b] placeholder:text-[#a6a6a6] outline-none focus:border-[#d9272e] focus:ring-1 focus:ring-[#d9272e]/15 transition";
 
@@ -142,9 +143,11 @@ window.location.href = "/aadhaar-verification";
           <div className="flex items-center gap-3">
 
             <div className="w-[36px] h-[36px] rounded-full bg-[#ffc400] flex items-center justify-center">
-              <span className="text-white text-[22px]">
-                ♥
-              </span>
+               <img
+      src={logo}
+      alt="Shiva Parvati Matrimonial Logo"
+      className="w-full h-full object-cover"
+    />
             </div>
 
             <div className="leading-none">

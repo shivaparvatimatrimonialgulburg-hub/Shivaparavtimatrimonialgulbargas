@@ -3,7 +3,7 @@ import { useEffect, useRef } from "react";
 import chairman1 from "../assets/chairman1.jpeg";
 import chairman2 from "../assets/chairman2.jpeg";
 import chairman3 from "../assets/chairman3.jpeg";
-
+import logo from "../assets/logo.jpeg";
 
 // =====================================================
 // SCROLL REVEAL COMPONENT
@@ -281,9 +281,13 @@ function ChairmanPage() {
 
                 {/* OM badge */}
 
-                <div className="absolute bottom-7 right-8 flex h-14 w-14 items-center justify-center rounded-full border-2 border-[#d7a744] bg-[#8c1d18] font-serif text-2xl text-[#f5c45e] shadow-lg sm:right-12">
-                  ॐ
-                </div>
+               <div className="absolute bottom-7 right-8 flex h-14 w-14 items-center justify-center overflow-hidden rounded-full border-2 border-[#d7a744] bg-white shadow-lg sm:right-12">
+  <img
+    src={logo}
+    alt="Shiva Parvati Matrimonial Logo"
+    className="h-full w-full object-cover"
+  />
+</div>
 
               </div>
 

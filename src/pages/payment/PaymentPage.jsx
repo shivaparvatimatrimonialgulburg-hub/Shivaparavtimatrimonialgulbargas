@@ -1,5 +1,6 @@
 import { useState } from "react";
 import API_BASE_URL from "../../api/api";
+import logo from "../../assets/logo.jpeg";
 function PaymentPage() {
   const [paymentMethod, setPaymentMethod] = useState("upi");
 
@@ -111,7 +112,11 @@ if (!selectedPlan) {
           <div className="flex items-center gap-3">
 
             <div className="flex h-11 w-11 items-center justify-center rounded-full border-2 border-[#d7a744] bg-[#8c1d18] font-serif text-[20px] text-[#f5c45e]">
-              ॐ
+            <img
+    src={logo}
+    alt="Shiva Parvati Matrimonial Logo"
+    className="h-full w-full object-cover"
+  />
             </div>
 
             <div>

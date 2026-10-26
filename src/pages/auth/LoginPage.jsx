@@ -1,6 +1,7 @@
 
 import { useState } from "react";
 import API_BASE_URL from "../../api/api";
+import logo from "../../assets/logo.jpeg";
 function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
 
@@ -330,13 +331,18 @@ window.location.href = "/aadhaar-verification";
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4 py-6">
       <div className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-xl border border-[#e5c35d] bg-white p-6 shadow-2xl">
         <div className="text-center">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#8c1d18] font-serif text-2xl text-[#f5c45e]">
-            ॐ
-          </div>
+  <div className="mx-auto flex h-12 w-12 items-center justify-center overflow-hidden rounded-full border-2 border-[#f5c45e] bg-white">
+    <img
+      src={logo}
+      alt="Shiva Parvati Matrimonial Logo"
+      className="h-full w-full object-cover"
+    />
+  </div>
 
-          <h2 className="mt-3 font-serif text-2xl font-semibold text-[#3c2415]">
-            Forgot Password
-          </h2>
+  <h2 className="mt-3 font-serif text-2xl font-semibold text-[#3c2415]">
+    Forgot Password
+  </h2>
+
 
           <p className="mt-2 text-xs text-[#806653]">
             Reset your Shiva Parvati Matrimonial account password.
@@ -481,25 +487,28 @@ window.location.href = "/aadhaar-verification";
   >
     <span className="text-lg leading-none">←</span>
     <span>Back</span>
-  </button>
+  </button> 
 </div>
       {/* Top Brand Area */}
-      <div className="px-4 pb-6 pt-9 text-center">
+<div className="px-4 pb-6 pt-9 text-center">
 
-        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full border-2 border-[#d7a744] bg-[#8c1d18] font-serif text-[25px] text-[#f5c45e] shadow-md">
-          ॐ
-        </div>
+  <div className="mx-auto flex h-14 w-14 items-center justify-center overflow-hidden rounded-full border-2 border-[#d7a744] bg-white shadow-md">
+    <img
+      src={logo}
+      alt="Shiva Parvati Matrimonial Logo"
+      className="h-full w-full object-cover"
+    />
+  </div>
 
-        <h1 className="mt-3 font-serif text-[31px] font-semibold leading-none text-[#d92c2c]">
-          Welcome Back
-        </h1>
+  <h1 className="mt-3 font-serif text-[31px] font-semibold leading-none text-[#d92c2c]">
+    Welcome Back
+  </h1>
 
-        <p className="mt-2 text-[11px] text-[#806653]">
-          Login to continue your matrimonial journey
-        </p>
+  <p className="mt-2 text-[11px] text-[#806653]">
+    Login to continue your matrimonial journey
+  </p>
 
-      </div>
-
+</div>
 
       {/* Login Card */}
       <main className="mx-auto w-[92%] max-w-[450px] pb-12">
