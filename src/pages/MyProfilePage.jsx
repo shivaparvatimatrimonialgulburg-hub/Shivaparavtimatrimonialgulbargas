@@ -1996,6 +1996,15 @@ const handleSaveFamily = async () => {
                 Back to Home
               </a>
 
+              <a
+                href="https://aiastroway.in/kundli"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex flex-1 items-center justify-center rounded-md border border-[#d7a744] bg-[#fff4d6] px-4 py-2.5 text-center text-[10px] font-semibold text-[#8c1d18] transition hover:bg-[#f5c45e]"
+              >
+                Kundli &amp; Match Making
+              </a>
+
               <button
                 type="button"
                 onClick={handleLogout}

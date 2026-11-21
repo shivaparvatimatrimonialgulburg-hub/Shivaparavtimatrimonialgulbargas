@@ -212,6 +212,15 @@ function Footer() {
                 🌐 Website
               </a>
 
+              <a
+                href="https://aiastroway.in/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-fit text-[11px] text-[#d8bfae] transition hover:text-[#f5c45e]"
+              >
+                AI Astroway – Astrology &amp; Kundli Services
+              </a>
+
               {/* Google Maps */}
               <a
                 href="https://maps.app.goo.gl/nv7Ljv4762Ejj9wZA"
