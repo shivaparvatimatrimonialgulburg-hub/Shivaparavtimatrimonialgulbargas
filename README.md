@@ -18,3 +18,5 @@ If you are developing a production application, we recommend using TypeScript wi
 
 The backend health endpoint is responding successfully.
 Frontend and API integration testing is in progress .
+
+<!-- Updated project integration and deployment -->
