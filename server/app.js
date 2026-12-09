@@ -16,11 +16,15 @@ const app = express();
 ;
 
 
+
 const allowedOrigins = [
   "http://localhost:5173",
   "https://matrimonial-alpha.vercel.app",
   "https://shivaparavtimatrimonialgulbargas-dp.vercel.app",
+  "https://www.shivaparvatimatrimonialgulbarga.com",
+  "https://shivaparvatimatrimonialgulbarga.com",
 ];
+
 
 app.use(
   cors({

@@ -237,52 +237,41 @@ export const getFeaturedProfiles = async (req, res) => {
       });
     }
 
-    // ==========================================
-    // 5. DEFAULT = FREE USER
-    // ==========================================
+   
+    // 5. MEMBERSHIP IS REQUIRED
 
-    let profileLimit = 20;
-    let userPlan = "Free";
-
-    // ==========================================
-    // 6. CHECK PAID MEMBERSHIP
-    // ==========================================
-
-    if (membership) {
-      const membershipStatus =
-        membership.status?.toUpperCase();
-
-      const isActive =
-        membershipStatus === "ACTIVE";
-
-      if (isActive) {
-        userPlan = membership.plan_name;
-
-        if (membership.plan_name === "Free") {
-          profileLimit = 20;
-        } else if (membership.plan_name === "Gold") {
-          profileLimit = 50;
-        } else if (membership.plan_name === "Diamond") {
-          profileLimit = null;
-        } else {
-          userPlan = "Free";
-          profileLimit = 20;
-        }
-      } else {
-        userPlan = "Free";
-        profileLimit = 20;
-
-        console.log(
-          "Membership expired/inactive. Using Free limit: 20"
-        );
-      }
+    if (
+      !membership ||
+      membership.status?.toUpperCase() !== "ACTIVE"
+    ) {
+      return res.status(403).json({
+        success: false,
+        message: "Please activate Free membership first.",
+        requiresMembership: true,
+        profileLimit: 0,
+        profiles: [],
+      });
     }
 
-    console.log("User Plan:", userPlan);
-    console.log(
-      "Allowed Profile Limit:",
-      profileLimit
-    );
+    // 6. SET PROFILE LIMIT
+
+    let profileLimit;
+    let userPlan = membership.plan_name;
+
+    if (membership.plan_name === "Free") {
+      profileLimit = 20;
+    } else if (membership.plan_name === "Gold") {
+      profileLimit = 50;
+    } else if (membership.plan_name === "Diamond") {
+      profileLimit = null;
+    } else {
+      return res.status(403).json({
+        success: false,
+        message: "Invalid membership plan.",
+        profiles: [],
+      });
+    }
+
 
     // ==========================================
     // 7. GET APPROVED ACTIVE PROFILES
